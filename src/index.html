@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINEUP · The Payasam Thief</title>
+<meta name="description" content="A live multiplayer eyewitness game. One player glimpses the thief; everyone else picks them out of a lineup of look-alikes.">
+<meta property="og:title" content="LINEUP · The Payasam Thief">
+<meta property="og:description" content="Someone stole the Onam payasam. Can you pick the thief out of the lineup? 2–8 players, any device.">
+<meta name="theme-color" content="#17452c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Chettan+2:wght@600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317452c'/%3E%3Ccircle cx='16' cy='13' r='6' fill='%23e8c26a'/%3E%3Cpath d='M6 29c1-7 19-7 20 0' fill='%23e8c26a'/%3E%3C/svg%3E">
+<style>
+/* VOICE: playful festival whodunit, warm and clear
+   IDEA: a police lineup wall set up in a Kerala sadya hall
+   PICTURE: the lineup itself, faces against height-chart lines
+   COLOUR and TYPE: kasavu cream, banana-leaf green, kasavu gold, vermilion stamp; Baloo Chettan 2 + Inter
+   LAYOUT: game board left, clues + scores right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e1,#0f2318);--ink:light-dark(#1d1a14,#f1ead8);--leaf:light-dark(#17452c,#0a1a11);--leaf2:#1f6b43;--gold:#c9a54a;--gold2:#e8c26a;--red:#b3261e;--card:light-dark(#fffaf0,#163222);--line:light-dark(#e3d7bb,#24493a);--mut:light-dark(#6a604c,#b9b09a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{background:var(--leaf);color:#f6f0e1;padding:12px max(5vw,16px);display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--gold)}
+header .logo{font:800 26px/1 'Baloo Chettan 2',sans-serif;letter-spacing:.02em;color:var(--gold2);text-decoration:none}
+header small{opacity:.85;font-size:14px}
+main{max-width:1240px;margin:0 auto}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+h1,h2,h3{font-family:'Baloo Chettan 2',sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,34px)}h3{font-size:20px}
+p{margin:.3em 0 .8em}.lead{font-size:17px;max-width:46ch}.fine{color:var(--mut);font-size:14px}.kicker{font-weight:600;color:var(--mut);margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.center{text-align:center;justify-content:center}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;padding:0 20px;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.gold{background:var(--gold);color:#1d1a14;border-color:#a8862f}.btn.green{background:var(--leaf2);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn.wide{width:100%}
+input,select{font:16px Inter,sans-serif;min-height:46px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);flex:1}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fld{display:flex;flex-direction:column;gap:4px;max-width:360px;margin:12px 0}.fld span{font-weight:600;font-size:14px}
+.join input{max-width:180px;text-transform:uppercase;letter-spacing:.15em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero-pic{position:relative}.tape{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%) rotate(-2deg);background:var(--gold2);color:#1d1a14;font-weight:600;font-size:13px;padding:6px 14px;white-space:nowrap;box-shadow:0 4px 10px #0003}
+.wall{background:var(--leaf);padding:14px;border-radius:18px;border:3px solid var(--gold);background-image:repeating-linear-gradient(to bottom,transparent 0 23px,#ffffff1f 23px 24px);box-shadow:0 14px 30px #0002}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{position:relative;display:block;padding:0;border:3px solid #ffffff2e;border-radius:12px;overflow:hidden;background:#cfd8dc;cursor:pointer;transition:transform .15s,border-color .15s,opacity .2s;aspect-ratio:168/202}
+.card svg{display:block;width:100%;height:100%}
+button.card:hover:not(:disabled){transform:translateY(-3px)}button.card:disabled{cursor:default}
+.card.sel{border-color:var(--gold2);box-shadow:0 0 0 4px var(--gold2)}
+.card.thief{border-color:var(--gold2);box-shadow:0 0 0 5px var(--gold2)}.card.wrong{border-color:var(--red)}.card.dim{opacity:.45}
+.stamp{position:absolute;top:10px;left:-6px;background:var(--red);color:#fff;font:800 15px 'Baloo Chettan 2',sans-serif;padding:3px 12px;transform:rotate(-8deg);box-shadow:0 3px 8px #0005}
+.who{position:absolute;bottom:6px;right:6px;display:flex;gap:3px}
+.who i,.players i,.podium i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font:600 13px Inter;font-style:normal;border:2px solid #fff;flex:none}
+.how{background:var(--card);border-top:1px solid var(--line)}
+.steps{list-style:none;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}
+.steps li{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps li h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--leaf2);color:#fff;margin-right:8px;font-size:17px}
+.bar-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
+.timer{position:relative;flex:1;min-width:180px;max-width:420px;height:30px;border-radius:99px;background:var(--card);border:2px solid var(--line);overflow:hidden}
+.timer .bar{position:absolute;inset:0 auto 0 0;background:var(--leaf2);transition:width .2s linear}.timer.low .bar{background:var(--red)}
+.timer .secs{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--ink);mix-blend-mode:normal}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+aside{display:flex;flex-direction:column;gap:12px}
+.clues{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.clues ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.clues li{display:flex;gap:10px;align-items:center;font:700 21px/1.2 'Baloo Chettan 2',sans-serif;background:var(--bg);border-radius:12px;padding:8px 12px;animation:pop .35s ease}
+.clues li span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#1d1a14;font-size:15px;flex:none}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.clueform label{font-weight:600;font-size:14px}.clueform .row{margin:6px 0}.err{color:var(--red);font-size:14px;min-height:1.2em;margin:0}
+.note{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:12px;margin:0}
+.result{font-size:18px;font-weight:600}
+.players{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.players li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.players .nm{flex:1;display:flex;flex-direction:column;line-height:1.2;font-weight:600}.players small{font-weight:400;color:var(--mut);font-size:13px}
+.players b{font-size:18px;white-space:nowrap}.players em{color:var(--leaf2);font-style:normal;font-size:14px;margin-left:6px}
+.glimpse{text-align:center;padding:10px}.glimpse .big{font:800 26px 'Baloo Chettan 2',sans-serif}
+.solo{width:min(320px,70vw);margin:10px auto;border-radius:16px;overflow:hidden;border:4px solid var(--gold);box-shadow:0 14px 30px #0003}.solo svg{display:block;width:100%}
+.veil svg{filter:blur(14px) grayscale(.6)}
+.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.code{font:800 clamp(52px,9vw,84px)/1 'Baloo Chettan 2',sans-serif;letter-spacing:.12em;color:var(--leaf2);margin:4px 0 10px}
+.qr{width:150px;background:#fff;padding:6px;border-radius:12px;margin-top:8px}.qr svg{display:block;width:100%;height:auto}
+.spin{width:46px;height:46px;border:5px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:20px auto;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.end .podium{list-style:none;padding:0;margin:18px auto;max-width:420px;display:flex;flex-direction:column;gap:8px}
+.podium li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:600}.podium span{flex:1;text-align:left}
+.podium .p0{border:3px solid var(--gold);font-size:19px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140%);background:var(--leaf);color:#f6f0e1;padding:12px 18px;border-radius:12px;border:2px solid var(--gold);max-width:92vw;transition:transform .25s,visibility .25s;z-index:9;font-weight:600;visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+#dbg{position:fixed;right:8px;bottom:8px;width:min(480px,95vw);max-height:40vh;overflow:auto;background:#000c;color:#9f9;font:11px/1.4 monospace;padding:8px;border-radius:8px;z-index:8}#dbg pre{margin:0;white-space:pre-wrap}
+footer{padding:20px max(5vw,16px);color:var(--mut);font-size:13px;text-align:center}
+@media(max-width:820px){.stage,.lobby{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.hero-pic{order:-1}.steps{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.wall{padding:8px}header small{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="./">LINEUP</a><small>The Payasam Thief · a live eyewitness game</small></header>
+<main id="app"></main>
+<footer>Made by Adrian A. Antony · Peer-to-peer multiplayer, no server · Faces are generated and depict no real people · <a href="?debug=1" style="color:inherit">debug</a></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="dbg" hidden><pre></pre></div>
+<script type="module">{{SCRIPT}}</script>
+</body>
+</html>
